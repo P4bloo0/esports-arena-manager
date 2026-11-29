@@ -12,7 +12,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -39,8 +38,8 @@ public class SancionServiceImplTest {
         sancionPrueba.setSancionId(1L);
         sancionPrueba.setUsuarioId(10L);
         sancionPrueba.setMotivo("Conducta toxica en partida");
-        sancionPrueba.setFechaInicio(LocalDateTime.now());
-        sancionPrueba.setFechaFin(LocalDateTime.now().plusDays(7));
+        sancionPrueba.setFechaInicio(com.esports.common.ArenaTime.now());
+        sancionPrueba.setFechaFin(com.esports.common.ArenaTime.now().plusDays(7));
         sancionPrueba.setEstado("ACTIVA");
         sancionPrueba.setSeveridad("SUSPENSION");
 
@@ -48,8 +47,8 @@ public class SancionServiceImplTest {
         sancionDTO.setUsuarioId(10L);
         sancionDTO.setEquipoId(null);
         sancionDTO.setMotivo("Conducta toxica en partida");
-        sancionDTO.setFechaInicio(LocalDateTime.now());
-        sancionDTO.setFechaFin(LocalDateTime.now().plusDays(7));
+        sancionDTO.setFechaInicio(com.esports.common.ArenaTime.now());
+        sancionDTO.setFechaFin(com.esports.common.ArenaTime.now().plusDays(7));
         sancionDTO.setSeveridad("SUSPENSION");
     }
 
@@ -103,8 +102,8 @@ public class SancionServiceImplTest {
         dtoInvalido.setUsuarioId(null);
         dtoInvalido.setEquipoId(null);
         dtoInvalido.setMotivo("Motivo");
-        dtoInvalido.setFechaInicio(LocalDateTime.now());
-        dtoInvalido.setFechaFin(LocalDateTime.now().plusDays(1));
+        dtoInvalido.setFechaInicio(com.esports.common.ArenaTime.now());
+        dtoInvalido.setFechaFin(com.esports.common.ArenaTime.now().plusDays(1));
         dtoInvalido.setSeveridad("ADVERTENCIA");
 
         assertThatThrownBy(() -> sancionService.save(dtoInvalido))
@@ -120,8 +119,8 @@ public class SancionServiceImplTest {
         SancionDTO dtoFechaInvalida = new SancionDTO();
         dtoFechaInvalida.setUsuarioId(10L);
         dtoFechaInvalida.setMotivo("Motivo");
-        dtoFechaInvalida.setFechaInicio(LocalDateTime.now().plusDays(5));
-        dtoFechaInvalida.setFechaFin(LocalDateTime.now());
+        dtoFechaInvalida.setFechaInicio(com.esports.common.ArenaTime.now().plusDays(5));
+        dtoFechaInvalida.setFechaFin(com.esports.common.ArenaTime.now());
         dtoFechaInvalida.setSeveridad("ADVERTENCIA");
 
         assertThatThrownBy(() -> sancionService.save(dtoFechaInvalida))
@@ -176,5 +175,20 @@ public class SancionServiceImplTest {
         boolean result = sancionService.tieneSancionActiva(10L, null);
 
         assertThat(result).isFalse();
+    }
+
+    @Test
+    public void unaSancionFuturaNoBloqueaAlJugador() {
+        sancionPrueba.setFechaInicio(com.esports.common.ArenaTime.now().plusDays(1));
+        when(sancionRepository.findByUsuarioIdAndEstado(10L, "ACTIVA")).thenReturn(List.of(sancionPrueba));
+        assertThat(sancionService.tieneSancionActiva(10L, null)).isFalse();
+    }
+
+    @Test
+    public void unaSancionCumplidaNoBloqueaAlJugador() {
+        sancionPrueba.setFechaInicio(com.esports.common.ArenaTime.now().minusDays(7));
+        sancionPrueba.setFechaFin(com.esports.common.ArenaTime.now().minusDays(1));
+        when(sancionRepository.findByUsuarioIdAndEstado(10L, "ACTIVA")).thenReturn(List.of(sancionPrueba));
+        assertThat(sancionService.tieneSancionActiva(10L, null)).isFalse();
     }
 }

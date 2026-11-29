@@ -1,9 +1,9 @@
-"""Prueba de integracion HTTP. Ejecutar con los 13 servicios en Demo y sin administrador previo."""
+"""Prueba HTTP local. Crea datos: usar una base de prueba nueva, sin administrador previo."""
 import json, os, time, secrets, urllib.request, urllib.error
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 env=dict(line.split('=',1) for line in (ROOT/'.env').read_text(encoding='utf-8-sig').splitlines() if line and not line.startswith('#'))
-BASE='http://localhost:8080'
+BASE='http://127.0.0.1:8080'
 checks=[]
 def call(path,method='GET',data=None,token=None,status=200,base=BASE,headers=None):
     h={'Content-Type':'application/json',**(headers or {})}
@@ -22,7 +22,7 @@ def check(name,condition=True):
 def wait_ready():
     for _ in range(120):
         try:
-            for port in range(8001,8012): call('/v3/api-docs',base=f'http://localhost:{port}')
+            for port in range(8001,8012): call('/v3/api-docs',base=f'http://127.0.0.1:{port}')
             call('/api/v1/torneos'); return
         except (OSError,AssertionError): time.sleep(2)
     raise RuntimeError('Los servicios no estan disponibles. Revisa work/logs.')
@@ -32,7 +32,7 @@ def run():
     with urllib.request.urlopen(request) as response: check('CORS permite el origen del frontend',response.headers.get('Access-Control-Allow-Origin')=='http://localhost:5173')
     tag=secrets.token_hex(3); password=secrets.token_hex(12)
     def account(n): return dict(nickname=n+tag,nombre='Prueba '+n,email=n+tag+'@example.test',password=password)
-    admin=call('/internal/auth/bootstrap','POST',account('admin'),status=200,base='http://localhost:8011',headers={'X-Arena-Internal':env['ARENA_INTERNAL_SECRET']})
+    admin=call('/internal/auth/bootstrap','POST',account('admin'),status=200,base='http://127.0.0.1:8011',headers={'X-Arena-Internal':env['ARENA_INTERNAL_SECRET']})
     at=admin['token']
     org=call('/api/v1/auth/admin/cuentas?rol=ORGANIZADOR','POST',account('org'),at)
     ot=org['token']; players=[call('/api/v1/auth/register','POST',account('p'+str(i)),status=201) for i in range(4)]
@@ -73,7 +73,8 @@ def run():
     call(f'/api/v1/torneos/{tid}/estado?nuevo=FINALIZADO','PUT',token=at); time.sleep(1)
     check('Repetir el cierre no duplica la notificacion',len(call('/api/v1/notificaciones/me',token=players[2]['token']))==1)
     call(f"/api/v1/notificaciones/{notifications[0]['notificacionId']}",token=players[0]['token'],status=403); check('Notificaciones de otro jugador estan protegidas')
-    report={'resultado':'OK','comprobaciones':checks,'torneoId':tid,'modo':'H2 + Eureka + Gateway + 11 servicios de negocio'}
+    report={'resultado':'OK','comprobaciones':checks,'torneoId':tid,'modo':os.environ.get('ARENA_SMOKE_MODE','Gateway + 11 servicios; base y perfil segun configuracion de ejecucion')}
+    (ROOT/'work').mkdir(exist_ok=True)
     (ROOT/'work'/'smoke-result.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
     print(f'{len(checks)} comprobaciones HTTP correctas. Detalle en work/smoke-result.json',flush=True)
 if __name__=='__main__': run()
