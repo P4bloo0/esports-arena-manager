@@ -1,0 +1,582 @@
+# Demostracion academica: 12 Web Services Free y un PostgreSQL Free.
+# Revisar limites del plan en docs/DESPLIEGUE_RENDER.md antes de crear.
+services:
+  - type: web
+    name: arena-gateway
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /v3/api-docs
+    envVars:
+      - fromGroup: arena-secretos
+      - key: SERVICE_NAME
+        value: gateway-service
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: CORS_ORIGINS
+        sync: false
+      - key: AUTH_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-auth
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: USER_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-user
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: GAME_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-game
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: TEAM_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-team
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: TOURNAMENT_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-tournament
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: REGISTRATION_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-registration
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: MATCH_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-match
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: RESULT_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-result
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: RANKING_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-ranking
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: SANCTION_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-sanction
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: NOTIFICATION_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-notification
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+  - type: web
+    name: arena-auth
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /v3/api-docs
+    envVars:
+      - fromGroup: arena-secretos
+      - key: SERVICE_NAME
+        value: auth-service
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DB_HOST
+        fromDatabase:
+          name: arena-postgres
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: arena-postgres
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: arena-postgres
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: arena-postgres
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: arena-postgres
+          property: password
+      - key: USER_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-user
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+  - type: web
+    name: arena-user
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /v3/api-docs
+    envVars:
+      - fromGroup: arena-secretos
+      - key: SERVICE_NAME
+        value: user-service
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DB_HOST
+        fromDatabase:
+          name: arena-postgres
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: arena-postgres
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: arena-postgres
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: arena-postgres
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: arena-postgres
+          property: password
+  - type: web
+    name: arena-game
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /v3/api-docs
+    envVars:
+      - fromGroup: arena-secretos
+      - key: SERVICE_NAME
+        value: game-service
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DB_HOST
+        fromDatabase:
+          name: arena-postgres
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: arena-postgres
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: arena-postgres
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: arena-postgres
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: arena-postgres
+          property: password
+  - type: web
+    name: arena-team
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /v3/api-docs
+    envVars:
+      - fromGroup: arena-secretos
+      - key: SERVICE_NAME
+        value: team-service
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DB_HOST
+        fromDatabase:
+          name: arena-postgres
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: arena-postgres
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: arena-postgres
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: arena-postgres
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: arena-postgres
+          property: password
+      - key: GAME_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-game
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: USER_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-user
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+  - type: web
+    name: arena-tournament
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /v3/api-docs
+    envVars:
+      - fromGroup: arena-secretos
+      - key: SERVICE_NAME
+        value: tournament-service
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DB_HOST
+        fromDatabase:
+          name: arena-postgres
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: arena-postgres
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: arena-postgres
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: arena-postgres
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: arena-postgres
+          property: password
+      - key: GAME_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-game
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: MATCH_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-match
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: NOTIFICATION_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-notification
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: RANKING_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-ranking
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: REGISTRATION_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-registration
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: RESULT_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-result
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: TEAM_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-team
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+  - type: web
+    name: arena-registration
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /v3/api-docs
+    envVars:
+      - fromGroup: arena-secretos
+      - key: SERVICE_NAME
+        value: registration-service
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DB_HOST
+        fromDatabase:
+          name: arena-postgres
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: arena-postgres
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: arena-postgres
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: arena-postgres
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: arena-postgres
+          property: password
+      - key: GAME_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-game
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: SANCTION_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-sanction
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: TEAM_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-team
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: TOURNAMENT_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-tournament
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: USER_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-user
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+  - type: web
+    name: arena-match
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /v3/api-docs
+    envVars:
+      - fromGroup: arena-secretos
+      - key: SERVICE_NAME
+        value: match-service
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DB_HOST
+        fromDatabase:
+          name: arena-postgres
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: arena-postgres
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: arena-postgres
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: arena-postgres
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: arena-postgres
+          property: password
+      - key: REGISTRATION_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-registration
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: TOURNAMENT_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-tournament
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+  - type: web
+    name: arena-result
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /v3/api-docs
+    envVars:
+      - fromGroup: arena-secretos
+      - key: SERVICE_NAME
+        value: result-service
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DB_HOST
+        fromDatabase:
+          name: arena-postgres
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: arena-postgres
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: arena-postgres
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: arena-postgres
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: arena-postgres
+          property: password
+      - key: MATCH_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-match
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: RANKING_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-ranking
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: TOURNAMENT_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-tournament
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+  - type: web
+    name: arena-ranking
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /v3/api-docs
+    envVars:
+      - fromGroup: arena-secretos
+      - key: SERVICE_NAME
+        value: ranking-service
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DB_HOST
+        fromDatabase:
+          name: arena-postgres
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: arena-postgres
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: arena-postgres
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: arena-postgres
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: arena-postgres
+          property: password
+      - key: MATCH_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-match
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: REGISTRATION_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-registration
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: RESULT_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-result
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+  - type: web
+    name: arena-sanction
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /v3/api-docs
+    envVars:
+      - fromGroup: arena-secretos
+      - key: SERVICE_NAME
+        value: sanction-service
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DB_HOST
+        fromDatabase:
+          name: arena-postgres
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: arena-postgres
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: arena-postgres
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: arena-postgres
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: arena-postgres
+          property: password
+  - type: web
+    name: arena-notification
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /v3/api-docs
+    envVars:
+      - fromGroup: arena-secretos
+      - key: SERVICE_NAME
+        value: notification-service
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DB_HOST
+        fromDatabase:
+          name: arena-postgres
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: arena-postgres
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: arena-postgres
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: arena-postgres
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: arena-postgres
+          property: password
+      - key: TEAM_SERVICE_HOST
+        fromService:
+          type: web
+          name: arena-team
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+databases:
+  - name: arena-postgres
+    plan: free
+    region: oregon
+    databaseName: arena
+    user: arena
+    ipAllowList: []
+envVarGroups:
+  - name: arena-secretos
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ARENA_INTERNAL_SECRET
+        generateValue: true

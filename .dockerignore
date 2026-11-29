@@ -1,5 +1,7 @@
 .git
 **/target
 .env
+.env.*
+!.env.example
 work
 *.log

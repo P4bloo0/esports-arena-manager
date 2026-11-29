@@ -10,7 +10,7 @@ Plataforma backend distribuida para gestionar torneos de videojuegos competitivo
 - Java 21
 - Spring Boot 4.0.6
 - Spring Data JPA + Hibernate
-- MySQL
+- MySQL (local) y PostgreSQL (perfil prod / Render)
 - Spring Cloud OpenFeign
 - Netflix Eureka
 - Spring Cloud Gateway
@@ -39,6 +39,12 @@ Plataforma backend distribuida para gestionar torneos de videojuegos competitivo
 | ranking-service | 8008 | Calcula y mantiene la tabla de posiciones |
 | sanction-service | 8009 | Administra sanciones a jugadores y equipos |
 | notification-service | 8010 | Gestiona notificaciones internas del sistema |
+
+## Render, PostgreSQL y frontend en Vercel
+
+La [guia de despliegue](docs/DESPLIEGUE_RENDER.md) explica el Blueprint `render.yaml`, las variables, la creacion del administrador y las comprobaciones por rol. El perfil `prod` usa PostgreSQL con un esquema por servicio y descubrimiento por hostname sin Eureka. Para probarlo localmente: `docker compose -f compose.postgres.yml up --build -d`, despues de ejecutar `tools/configurar.ps1`.
+
+La base PostgreSQL nueva comienza vacia; los datos de MySQL no se migran automaticamente. Los JWT de versiones anteriores sin audiencia requieren iniciar sesion nuevamente.
 
 ## Como ejecutar (Laragon)
 
@@ -69,7 +75,7 @@ git clone https://github.com/P4bloo0/esports-arena-manager.git
 
 ## Autenticación
 
-Todos los endpoints de negocio requieren un JWT válido, salvo Swagger/API docs. El token se obtiene desde auth-service:
+Las lecturas del catalogo publico y Swagger no requieren autenticacion. Las operaciones protegidas exigen un JWT valido y el rol correspondiente. El token se obtiene desde auth-service:
 
 ```
 POST http://localhost:8080/api/v1/auth/register

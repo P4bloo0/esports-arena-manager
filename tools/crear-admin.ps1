@@ -1,7 +1,9 @@
 param([Parameter(Mandatory)][string]$Nickname,[Parameter(Mandatory)][string]$Nombre,[Parameter(Mandatory)][string]$Email,[string]$AuthUrl='http://localhost:8011')
 $ErrorActionPreference='Stop'
 $arenaRoot=Split-Path $PSScriptRoot
-Get-Content -LiteralPath (Join-Path $arenaRoot '.env') | ForEach-Object { if($_ -match '^([A-Z_]+)=(.*)$') { [Environment]::SetEnvironmentVariable($Matches[1],$Matches[2],'Process') } }
+$arenaEnvFile=Join-Path $arenaRoot '.env'
+if (Test-Path -LiteralPath $arenaEnvFile) { Get-Content -LiteralPath $arenaEnvFile | ForEach-Object { if($_ -match '^([A-Z_]+)=(.*)$' -and -not [Environment]::GetEnvironmentVariable($Matches[1],'Process')) { [Environment]::SetEnvironmentVariable($Matches[1],$Matches[2],'Process') } } }
+if (-not $env:ARENA_INTERNAL_SECRET) { throw 'Configura ARENA_INTERNAL_SECRET del servicio auth en esta sesion de PowerShell.' }
 $arenaClave=Read-Host 'Contrasena del administrador (minimo 8 caracteres)' -AsSecureString
 $arenaPassword=[Net.NetworkCredential]::new('', $arenaClave).Password
 $arenaBody=@{nickname=$Nickname;nombre=$Nombre;email=$Email;password=$arenaPassword} | ConvertTo-Json

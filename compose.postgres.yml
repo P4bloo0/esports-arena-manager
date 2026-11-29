@@ -1,0 +1,311 @@
+name: arena-postgres
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: arena
+      POSTGRES_USER: arena
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Ejecuta tools/configurar.ps1}
+    volumes:
+      - arena_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arena -d arena"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  gateway-service:
+    build:
+      context: .
+      args:
+        SERVICE_NAME: gateway-service
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8080
+      ARENA_SERVICE_PROTOCOL: http
+      JWT_SECRET: ${JWT_SECRET:?Ejecuta tools/configurar.ps1}
+      ARENA_INTERNAL_SECRET: ${ARENA_INTERNAL_SECRET:?Ejecuta tools/configurar.ps1}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      AUTH_SERVICE_HOST: auth-service:8011
+      USER_SERVICE_HOST: user-service:8001
+      GAME_SERVICE_HOST: game-service:8002
+      TEAM_SERVICE_HOST: team-service:8003
+      TOURNAMENT_SERVICE_HOST: tournament-service:8004
+      REGISTRATION_SERVICE_HOST: registration-service:8005
+      MATCH_SERVICE_HOST: match-service:8006
+      RESULT_SERVICE_HOST: result-service:8007
+      RANKING_SERVICE_HOST: ranking-service:8008
+      SANCTION_SERVICE_HOST: sanction-service:8009
+      NOTIFICATION_SERVICE_HOST: notification-service:8010
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+  auth-service:
+    build:
+      context: .
+      args:
+        SERVICE_NAME: auth-service
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8011
+      ARENA_SERVICE_PROTOCOL: http
+      JWT_SECRET: ${JWT_SECRET:?Ejecuta tools/configurar.ps1}
+      ARENA_INTERNAL_SECRET: ${ARENA_INTERNAL_SECRET:?Ejecuta tools/configurar.ps1}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: arena
+      DB_USERNAME: arena
+      DB_PASSWORD: ${DB_PASSWORD:?Ejecuta tools/configurar.ps1}
+      DB_SSLMODE: disable
+      USER_SERVICE_HOST: user-service:8001
+    ports:
+      - "127.0.0.1:8011:8011"
+    depends_on:
+      postgres:
+        condition: service_healthy
+  user-service:
+    build:
+      context: .
+      args:
+        SERVICE_NAME: user-service
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8001
+      ARENA_SERVICE_PROTOCOL: http
+      JWT_SECRET: ${JWT_SECRET:?Ejecuta tools/configurar.ps1}
+      ARENA_INTERNAL_SECRET: ${ARENA_INTERNAL_SECRET:?Ejecuta tools/configurar.ps1}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: arena
+      DB_USERNAME: arena
+      DB_PASSWORD: ${DB_PASSWORD:?Ejecuta tools/configurar.ps1}
+      DB_SSLMODE: disable
+    ports:
+      - "127.0.0.1:8001:8001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+  game-service:
+    build:
+      context: .
+      args:
+        SERVICE_NAME: game-service
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8002
+      ARENA_SERVICE_PROTOCOL: http
+      JWT_SECRET: ${JWT_SECRET:?Ejecuta tools/configurar.ps1}
+      ARENA_INTERNAL_SECRET: ${ARENA_INTERNAL_SECRET:?Ejecuta tools/configurar.ps1}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: arena
+      DB_USERNAME: arena
+      DB_PASSWORD: ${DB_PASSWORD:?Ejecuta tools/configurar.ps1}
+      DB_SSLMODE: disable
+    ports:
+      - "127.0.0.1:8002:8002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+  team-service:
+    build:
+      context: .
+      args:
+        SERVICE_NAME: team-service
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8003
+      ARENA_SERVICE_PROTOCOL: http
+      JWT_SECRET: ${JWT_SECRET:?Ejecuta tools/configurar.ps1}
+      ARENA_INTERNAL_SECRET: ${ARENA_INTERNAL_SECRET:?Ejecuta tools/configurar.ps1}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: arena
+      DB_USERNAME: arena
+      DB_PASSWORD: ${DB_PASSWORD:?Ejecuta tools/configurar.ps1}
+      DB_SSLMODE: disable
+      GAME_SERVICE_HOST: game-service:8002
+      USER_SERVICE_HOST: user-service:8001
+    ports:
+      - "127.0.0.1:8003:8003"
+    depends_on:
+      postgres:
+        condition: service_healthy
+  tournament-service:
+    build:
+      context: .
+      args:
+        SERVICE_NAME: tournament-service
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8004
+      ARENA_SERVICE_PROTOCOL: http
+      JWT_SECRET: ${JWT_SECRET:?Ejecuta tools/configurar.ps1}
+      ARENA_INTERNAL_SECRET: ${ARENA_INTERNAL_SECRET:?Ejecuta tools/configurar.ps1}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: arena
+      DB_USERNAME: arena
+      DB_PASSWORD: ${DB_PASSWORD:?Ejecuta tools/configurar.ps1}
+      DB_SSLMODE: disable
+      GAME_SERVICE_HOST: game-service:8002
+      MATCH_SERVICE_HOST: match-service:8006
+      NOTIFICATION_SERVICE_HOST: notification-service:8010
+      RANKING_SERVICE_HOST: ranking-service:8008
+      REGISTRATION_SERVICE_HOST: registration-service:8005
+      RESULT_SERVICE_HOST: result-service:8007
+      TEAM_SERVICE_HOST: team-service:8003
+    ports:
+      - "127.0.0.1:8004:8004"
+    depends_on:
+      postgres:
+        condition: service_healthy
+  registration-service:
+    build:
+      context: .
+      args:
+        SERVICE_NAME: registration-service
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8005
+      ARENA_SERVICE_PROTOCOL: http
+      JWT_SECRET: ${JWT_SECRET:?Ejecuta tools/configurar.ps1}
+      ARENA_INTERNAL_SECRET: ${ARENA_INTERNAL_SECRET:?Ejecuta tools/configurar.ps1}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: arena
+      DB_USERNAME: arena
+      DB_PASSWORD: ${DB_PASSWORD:?Ejecuta tools/configurar.ps1}
+      DB_SSLMODE: disable
+      GAME_SERVICE_HOST: game-service:8002
+      SANCTION_SERVICE_HOST: sanction-service:8009
+      TEAM_SERVICE_HOST: team-service:8003
+      TOURNAMENT_SERVICE_HOST: tournament-service:8004
+      USER_SERVICE_HOST: user-service:8001
+    ports:
+      - "127.0.0.1:8005:8005"
+    depends_on:
+      postgres:
+        condition: service_healthy
+  match-service:
+    build:
+      context: .
+      args:
+        SERVICE_NAME: match-service
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8006
+      ARENA_SERVICE_PROTOCOL: http
+      JWT_SECRET: ${JWT_SECRET:?Ejecuta tools/configurar.ps1}
+      ARENA_INTERNAL_SECRET: ${ARENA_INTERNAL_SECRET:?Ejecuta tools/configurar.ps1}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: arena
+      DB_USERNAME: arena
+      DB_PASSWORD: ${DB_PASSWORD:?Ejecuta tools/configurar.ps1}
+      DB_SSLMODE: disable
+      REGISTRATION_SERVICE_HOST: registration-service:8005
+      TOURNAMENT_SERVICE_HOST: tournament-service:8004
+    ports:
+      - "127.0.0.1:8006:8006"
+    depends_on:
+      postgres:
+        condition: service_healthy
+  result-service:
+    build:
+      context: .
+      args:
+        SERVICE_NAME: result-service
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8007
+      ARENA_SERVICE_PROTOCOL: http
+      JWT_SECRET: ${JWT_SECRET:?Ejecuta tools/configurar.ps1}
+      ARENA_INTERNAL_SECRET: ${ARENA_INTERNAL_SECRET:?Ejecuta tools/configurar.ps1}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: arena
+      DB_USERNAME: arena
+      DB_PASSWORD: ${DB_PASSWORD:?Ejecuta tools/configurar.ps1}
+      DB_SSLMODE: disable
+      MATCH_SERVICE_HOST: match-service:8006
+      RANKING_SERVICE_HOST: ranking-service:8008
+      TOURNAMENT_SERVICE_HOST: tournament-service:8004
+    ports:
+      - "127.0.0.1:8007:8007"
+    depends_on:
+      postgres:
+        condition: service_healthy
+  ranking-service:
+    build:
+      context: .
+      args:
+        SERVICE_NAME: ranking-service
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8008
+      ARENA_SERVICE_PROTOCOL: http
+      JWT_SECRET: ${JWT_SECRET:?Ejecuta tools/configurar.ps1}
+      ARENA_INTERNAL_SECRET: ${ARENA_INTERNAL_SECRET:?Ejecuta tools/configurar.ps1}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: arena
+      DB_USERNAME: arena
+      DB_PASSWORD: ${DB_PASSWORD:?Ejecuta tools/configurar.ps1}
+      DB_SSLMODE: disable
+      MATCH_SERVICE_HOST: match-service:8006
+      REGISTRATION_SERVICE_HOST: registration-service:8005
+      RESULT_SERVICE_HOST: result-service:8007
+    ports:
+      - "127.0.0.1:8008:8008"
+    depends_on:
+      postgres:
+        condition: service_healthy
+  sanction-service:
+    build:
+      context: .
+      args:
+        SERVICE_NAME: sanction-service
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8009
+      ARENA_SERVICE_PROTOCOL: http
+      JWT_SECRET: ${JWT_SECRET:?Ejecuta tools/configurar.ps1}
+      ARENA_INTERNAL_SECRET: ${ARENA_INTERNAL_SECRET:?Ejecuta tools/configurar.ps1}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: arena
+      DB_USERNAME: arena
+      DB_PASSWORD: ${DB_PASSWORD:?Ejecuta tools/configurar.ps1}
+      DB_SSLMODE: disable
+    ports:
+      - "127.0.0.1:8009:8009"
+    depends_on:
+      postgres:
+        condition: service_healthy
+  notification-service:
+    build:
+      context: .
+      args:
+        SERVICE_NAME: notification-service
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8010
+      ARENA_SERVICE_PROTOCOL: http
+      JWT_SECRET: ${JWT_SECRET:?Ejecuta tools/configurar.ps1}
+      ARENA_INTERNAL_SECRET: ${ARENA_INTERNAL_SECRET:?Ejecuta tools/configurar.ps1}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: arena
+      DB_USERNAME: arena
+      DB_PASSWORD: ${DB_PASSWORD:?Ejecuta tools/configurar.ps1}
+      DB_SSLMODE: disable
+      TEAM_SERVICE_HOST: team-service:8003
+    ports:
+      - "127.0.0.1:8010:8010"
+    depends_on:
+      postgres:
+        condition: service_healthy
+volumes:
+  arena_postgres_data:
