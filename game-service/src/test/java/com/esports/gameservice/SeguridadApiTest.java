@@ -28,6 +28,32 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  String token(String rol) {
   var key=new SecretKeySpec("solo-para-pruebas-unitarias-no-usar-en-servidores-2026".getBytes(java.nio.charset.StandardCharsets.UTF_8),"HmacSHA256");
   var encoder=new NimbusJwtEncoder(new ImmutableSecret<>(key)); var now=Instant.now();
-  return "Bearer "+encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(),JwtClaimsSet.builder().issuer("auth-service").subject("prueba").issuedAt(now).expiresAt(now.plusSeconds(300)).claim("userId",1).claim("roles",List.of(rol)).build())).getTokenValue();
+  return firmar(encoder, claims(rol, now).build());
+ }
+ JwtClaimsSet.Builder claims(String rol, Instant now) {
+  return JwtClaimsSet.builder().issuer("auth-service").audience(List.of("esports-arena")).subject("prueba").issuedAt(now).expiresAt(now.plusSeconds(300)).claim("userId",1).claim("roles",List.of(rol));
+ }
+ String firmar(JwtEncoder encoder, JwtClaimsSet claims) {
+  return "Bearer "+encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(),claims)).getTokenValue();
+ }
+ String personalizado(java.util.function.Consumer<JwtClaimsSet.Builder> cambiar, String secreto) {
+  var key = new SecretKeySpec(secreto.getBytes(java.nio.charset.StandardCharsets.UTF_8), "HmacSHA256");
+  var builder = claims("ADMINISTRADOR", Instant.now()); cambiar.accept(builder);
+  return firmar(new NimbusJwtEncoder(new ImmutableSecret<>(key)), builder.build());
+ }
+ void rechazar(java.util.function.Consumer<JwtClaimsSet.Builder> cambiar) throws Exception {
+  var jwt = personalizado(cambiar,"solo-para-pruebas-unitarias-no-usar-en-servidores-2026");
+  mvc.perform(post("/api/v1/juegos").header("Authorization",jwt).contentType("application/json").content(BODY)).andExpect(status().isUnauthorized());
+ }
+ @Test void rechazaTokenVencidoAunqueSeaPorUnSegundo() throws Exception { rechazar(c -> c.issuedAt(Instant.now().minusSeconds(100)).expiresAt(Instant.now().minusSeconds(1))); }
+ @Test void rechazaEmisorAjeno() throws Exception { rechazar(c -> c.issuer("otro-servicio")); }
+ @Test void rechazaAudienciaAjena() throws Exception { rechazar(c -> c.audience(List.of("otra-api"))); }
+ @Test void rechazaTokenSinAudiencia() throws Exception { rechazar(c -> c.claims(m -> m.remove("aud"))); }
+ @Test void rechazaTokenSinVencimiento() throws Exception { rechazar(c -> c.claims(m -> m.remove("exp"))); }
+ @Test void rechazaRolInventado() throws Exception { rechazar(c -> c.claim("roles",List.of("SUPERADMIN"))); }
+ @Test void rechazaIdentidadNoVinculada() throws Exception { rechazar(c -> c.claims(m -> m.remove("userId"))); }
+ @Test void rechazaFirmaDeOtroSecreto() throws Exception {
+  var jwt = personalizado(c -> {}, "otro-secreto-para-pruebas-unitarias-de-firma-2026");
+  mvc.perform(post("/api/v1/juegos").header("Authorization",jwt).contentType("application/json").content(BODY)).andExpect(status().isUnauthorized());
  }
 }

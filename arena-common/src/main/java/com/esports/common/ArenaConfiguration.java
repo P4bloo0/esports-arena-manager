@@ -15,10 +15,16 @@ import tools.jackson.databind.json.JsonMapper;
 @Configuration
 @Import(ArenaErrors.class)
 public class ArenaConfiguration {
+ @Bean org.springdoc.core.customizers.OpenApiCustomizer arenaSwaggerServer() {
+  // Al abrir Swagger desde el Gateway, las operaciones deben volver al Gateway.
+  return api -> api.setServers(java.util.List.of(new io.swagger.v3.oas.models.servers.Server().url("/")));
+ }
  @Bean JwtDecoder jwtDecoder(@Value("${jwt.secret}") String secret) {
   if(secret.length()<32) throw new IllegalArgumentException("JWT_SECRET requiere al menos 32 caracteres");
   var decoder=NimbusJwtDecoder.withSecretKey(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8),"HmacSHA256")).macAlgorithm(MacAlgorithm.HS256).build();
-  decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer("auth-service")); return decoder;
+  decoder.setJwtValidator(new org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator<>(
+      new JwtTimestampValidator(java.time.Duration.ZERO), new JwtIssuerValidator("auth-service"),
+      new ArenaJwtValidator())); return decoder;
  }
  @Bean JwtAuthenticationConverter jwtAuthenticationConverter() {
   var roles=new JwtGrantedAuthoritiesConverter(); roles.setAuthoritiesClaimName("roles"); roles.setAuthorityPrefix("");

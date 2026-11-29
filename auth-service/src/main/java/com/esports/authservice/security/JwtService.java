@@ -29,6 +29,7 @@ public class JwtService {
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer("auth-service")
+                .audience(List.of("esports-arena"))
                 .issuedAt(ahora)
                 .expiresAt(ahora.plus(expirationMinutes, ChronoUnit.MINUTES))
                 .subject(usuario.getNickname())
