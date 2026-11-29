@@ -20,6 +20,8 @@ public class ResultadoController {
 
     @Autowired
     private ResultadoService resultadoService;
+    @Autowired
+    private com.esports.resultservice.services.RankingSync rankingSync;
 
     // GET /api/v1/resultados
     @GetMapping
@@ -65,13 +67,17 @@ public class ResultadoController {
     @PatchMapping("/{id}/validar")
     @org.springframework.security.access.prepost.PreAuthorize("@resultadoAccess.resultado(#id)")
     public ResponseEntity<Resultado> validar(@PathVariable Long id) {
-        return ResponseEntity.ok(this.resultadoService.validar(id));
+        var resultado = this.resultadoService.validar(id);
+        rankingSync.retry();
+        return ResponseEntity.ok(resultado);
     }
 
     // PATCH /api/v1/resultados/1/anular
     @PatchMapping("/{id}/anular")
     @org.springframework.security.access.prepost.PreAuthorize("@resultadoAccess.resultado(#id)")
     public ResponseEntity<Resultado> anular(@PathVariable Long id, @Valid @RequestBody AnulacionDTO dto) {
-        return ResponseEntity.ok(this.resultadoService.anular(id, dto));
+        var resultado = this.resultadoService.anular(id, dto);
+        rankingSync.retry();
+        return ResponseEntity.ok(resultado);
     }
 }

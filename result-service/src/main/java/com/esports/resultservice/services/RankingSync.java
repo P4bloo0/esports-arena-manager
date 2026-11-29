@@ -12,11 +12,19 @@ public class RankingSync {
  private static final org.slf4j.Logger log=org.slf4j.LoggerFactory.getLogger(RankingSync.class);
  public RankingSync(RankingPendienteRepository repo,RankingClient rankings,PartidaClient partidas,PlatformTransactionManager manager) { this.repo=repo; this.rankings=rankings; this.partidas=partidas; tx=new TransactionTemplate(manager); tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW); }
  public void enqueue(Long partida) {
-  var job=repo.save(new RankingPendiente(partida));
-  TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() { @Override public void afterCommit() { process(job.getId()); } });
+  // La tarea se confirma junto al resultado. El controlador la entrega una vez
+  // que el proxy transaccional ha liberado la conexion; el scheduler reintenta.
+  repo.save(new RankingPendiente(partida));
  }
- public void process(String id) {
-  try { tx.executeWithoutResult(status -> repo.findById(id).ifPresent(job -> { rankings.recalcular(partidas.getPartidaById(job.getPartidaId()).getTorneoId()); repo.delete(job); })); }
+ public synchronized void process(String id) {
+  try {
+   var job=tx.execute(status -> repo.findById(id).orElse(null));
+   if(job==null) return;
+   // Ranking consulta resultados de vuelta. No retener conexiones de este
+   // servicio durante HTTP: con pools pequenos provocaba agotamiento del pool.
+   rankings.recalcular(partidas.getPartidaById(job.getPartidaId()).getTorneoId());
+   tx.executeWithoutResult(status -> repo.deleteById(id));
+  }
   catch(Exception e) { log.warn("Ranking pendiente: se reintentara la entrega {}",id); }
  }
  @Scheduled(fixedDelayString="${arena.retry-ms:5000}") public void retry() { repo.findAll().forEach(job -> process(job.getId())); }
